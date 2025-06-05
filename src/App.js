@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { 
   Button, Card, Typography, Box, CircularProgress, 
-  Grid, Avatar, Divider, Paper, Chip
+  Grid, Avatar, Divider, Paper, Chip, Dialog,
+  DialogTitle, DialogContent, DialogActions 
 } from '@mui/material';
 import ScienceIcon from '@mui/icons-material/Science';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 
-// Mock data - 6 scientific fields with financial metrics
 const mockTopics = [
   {
     id: '1',
@@ -74,9 +75,12 @@ function App() {
   const [wallet, setWallet] = useState(null);
   const [agentActive, setAgentActive] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [stakingTopic, setStakingTopic] = useState(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const connectWallet = () => {
-    setWallet('0x742d...35a1'); // Mock address
+    setWallet('0x742d...35a1');
   };
 
   const activateAgent = () => {
@@ -87,58 +91,100 @@ function App() {
     }, 1500);
   };
 
-  const stake = (topicName) => {
-    alert(`Mock staking in ${topicName} pool!`);
+  const startStaking = (topic) => {
+    setStakingTopic(topic);
+    setShowConfirmation(true);
+  };
+
+  const confirmStake = () => {
+    setShowConfirmation(false);
+    setTimeout(() => {
+      setShowSuccess(true);
+      setTimeout(() => setShowSuccess(false), 3000);
+    }, 1000);
   };
 
   return (
     <Box sx={{ p: 4, maxWidth: 1200, margin: '0 auto' }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+      <Box sx={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        alignItems: 'center',
+        mb: 4
+      }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <Avatar src="/logo1.png" sx={{ width: 60, height: 60, mr: 2 }} />
-          <Avatar src="/logo2.png" sx={{ width: 60, height: 60 }} />
+          <Avatar 
+            src="/logo1.png" 
+            sx={{ 
+              width: 60, 
+              height: 60, 
+              mr: 2,
+              bgcolor: 'primary.main',
+              color: 'white'
+            }}
+          >
+            DS
+          </Avatar>
+          <Avatar 
+            src="/logo2.png" 
+            sx={{ 
+              width: 60, 
+              height: 60,
+              bgcolor: 'secondary.main',
+              color: 'white'
+            }}
+          >
+            TRAC
+          </Avatar>
         </Box>
+        
         {!wallet ? (
           <Button 
             variant="contained" 
             onClick={connectWallet}
             startIcon={<AccountBalanceWalletIcon />}
-            sx={{ bgcolor: '#6a1b9a', '&:hover': { bgcolor: '#4a148c' } }}
+            sx={{ 
+              bgcolor: '#6a1b9a',
+              '&:hover': { bgcolor: '#4a148c' }
+            }}
           >
             Connect Wallet
           </Button>
         ) : (
-          <Chip label={wallet} color="secondary" />
+          <Chip 
+            label={wallet} 
+            color="secondary" 
+            variant="outlined"
+            sx={{ fontFamily: 'monospace' }}
+          />
         )}
       </Box>
 
-      {/* Project Intro (shown before agent activates) */}
+      {/* Project Intro */}
       {!agentActive && (
         <Paper elevation={3} sx={{ p: 4, mb: 4, borderRadius: 4 }}>
-          <Typography variant="h5" gutterBottom sx={{ fontWeight: 'bold' }}>
-            Welcome to DeSci Capital
+          <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold' }}>
+            DeSci Investment Platform
           </Typography>
           <Typography paragraph>
-            Our AI agent analyzes trending scientific fields in the Decentralized Science (DeSci) 
-            ecosystem. By staking TRAC tokens, you fund high-impact research and earn yields 
-            from citation rewards.
+            Discover high-impact scientific research opportunities and earn yields through 
+            decentralized staking. Our AI agent analyzes 6 key scientific fields to identify 
+            the most promising investments.
           </Typography>
-          <Typography paragraph>
-            Click "Analyze Trends" to discover the most promising investment opportunities 
-            across 6 scientific disciplines:
+          <Typography paragraph sx={{ mb: 3 }}>
+            Click below to analyze current trends:
           </Typography>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 2 }}>
-            {[...new Set(mockTopics.map(t => t.field))].map(field => (
-              <Chip key={field} label={field} color="primary" variant="outlined" />
-            ))}
-          </Box>
           <Button
             variant="contained"
             onClick={activateAgent}
             startIcon={<ScienceIcon />}
             disabled={loading}
-            sx={{ bgcolor: '#009688', '&:hover': { bgcolor: '#00796b' } }}
+            sx={{ 
+              bgcolor: '#009688',
+              '&:hover': { bgcolor: '#00796b' },
+              minWidth: 200
+            }}
           >
             {loading ? <CircularProgress size={24} color="inherit" /> : 'Analyze Trends'}
           </Button>
@@ -148,7 +194,7 @@ function App() {
       {/* Results Grid */}
       {agentActive && (
         <Box>
-          <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold' }}>
+          <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold', mb: 3 }}>
             Investment Opportunities
           </Typography>
           <Grid container spacing={4}>
@@ -162,7 +208,12 @@ function App() {
                     topic.risk === 'Low' ? '#4caf50' : 
                     topic.risk === 'Medium' ? '#ff9800' : '#f44336'
                 }}>
-                  <Chip label={topic.field} color="primary" size="small" sx={{ mb: 1 }} />
+                  <Chip 
+                    label={topic.field} 
+                    color="primary" 
+                    size="small" 
+                    sx={{ mb: 1 }} 
+                  />
                   <Typography variant="h6" sx={{ mb: 1 }}>
                     {topic.name}
                   </Typography>
@@ -189,7 +240,11 @@ function App() {
                         </Typography>
                         <Typography 
                           variant="body1" 
-                          sx={{ fontWeight: 'bold', color: item.color || 'inherit' }}
+                          sx={{ 
+                            fontWeight: 'bold', 
+                            color: item.color || 'inherit',
+                            fontSize: '0.9rem'
+                          }}
                         >
                           {item.value}
                         </Typography>
@@ -199,11 +254,15 @@ function App() {
                   
                   <Button
                     variant="contained"
-                    onClick={() => stake(topic.name)}
+                    onClick={() => startStaking(topic)}
                     fullWidth
-                    sx={{ mt: 3, bgcolor: '#6a1b9a', '&:hover': { bgcolor: '#4a148c' } }}
+                    sx={{ 
+                      mt: 3, 
+                      bgcolor: '#6a1b9a',
+                      '&:hover': { bgcolor: '#4a148c' }
+                    }}
                   >
-                    Invest in {topic.field}
+                    Stake 100 TRAC
                   </Button>
                 </Card>
               </Grid>
@@ -211,6 +270,68 @@ function App() {
           </Grid>
         </Box>
       )}
+
+      {/* Fake Wallet Confirmation */}
+      <Dialog open={showConfirmation} onClose={() => setShowConfirmation(false)}>
+        <DialogTitle>Confirm Transaction</DialogTitle>
+        <DialogContent>
+          <Typography gutterBottom>
+            You are staking 100 TRAC in:
+          </Typography>
+          <Typography variant="h6" color="primary" sx={{ my: 2 }}>
+            {stakingTopic?.name}
+          </Typography>
+          <Box sx={{ 
+            bgcolor: '#f5f5f5', 
+            p: 2, 
+            borderRadius: 1,
+            fontFamily: 'monospace',
+            fontSize: '0.8rem'
+          }}>
+            <div>From: {wallet}</div>
+            <div>To: DeSciStakingPool</div>
+            <div>Network: Gnosis Chain</div>
+            <div>Gas: ~0.01 xDAI</div>
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setShowConfirmation(false)}>Cancel</Button>
+          <Button 
+            variant="contained" 
+            onClick={confirmStake}
+            startIcon={<AccountBalanceWalletIcon />}
+            sx={{ bgcolor: '#6a1b9a' }}
+          >
+            Confirm
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Success Notification */}
+      <Dialog open={showSuccess} onClose={() => setShowSuccess(false)}>
+        <DialogContent sx={{ 
+          textAlign: 'center', 
+          p: 4,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center'
+        }}>
+          <CheckCircleIcon sx={{ 
+            fontSize: 60, 
+            color: '#4caf50', 
+            mb: 2 
+          }} />
+          <Typography variant="h5" gutterBottom>
+            Transaction Successful!
+          </Typography>
+          <Typography>
+            100 TRAC staked in <strong>{stakingTopic?.name}</strong>
+          </Typography>
+          <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
+            Transaction hash: 0x742d...35a1
+          </Typography>
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 }
