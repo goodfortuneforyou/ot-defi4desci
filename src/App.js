@@ -161,7 +161,6 @@ function App() {
         )}
       </Box>
 
-      {/* Project Intro */}
       {!agentActive && (
         <Paper elevation={3} sx={{ p: 4, mb: 4, borderRadius: 4 }}>
           <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold' }}>
@@ -191,7 +190,6 @@ function App() {
         </Paper>
       )}
 
-      {/* Results Grid */}
       {agentActive && (
         <Box>
           <Typography variant="h4" gutterBottom sx={{ fontWeight: 'bold', mb: 3 }}>
@@ -271,7 +269,6 @@ function App() {
         </Box>
       )}
 
-      {/* Fake Wallet Confirmation */}
       <Dialog open={showConfirmation} onClose={() => setShowConfirmation(false)}>
         <DialogTitle>Confirm Transaction</DialogTitle>
         <DialogContent>
@@ -307,7 +304,6 @@ function App() {
         </DialogActions>
       </Dialog>
 
-      {/* Success Notification */}
       <Dialog open={showSuccess} onClose={() => setShowSuccess(false)}>
         <DialogContent sx={{ 
           textAlign: 'center', 
